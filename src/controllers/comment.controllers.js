@@ -21,9 +21,10 @@ const fetchComments = async (req, res) => {
 
 const createComment = async (req, res) => {
   try {
-    const { post, author, content } = req.body
+    const { post, content } = req.body
+    const currentUserId = req._id
 
-    const user = await User.findById(author)
+    const user = await User.findById(currentUserId)
     if(!user) {
       return  res.status(400).json({
         status: 'FAILED',
@@ -41,7 +42,7 @@ const createComment = async (req, res) => {
     
     await Comment.create({ 
       post,
-      author,
+      user,
       content
     })
 
@@ -50,6 +51,7 @@ const createComment = async (req, res) => {
       message: 'Comment created successfully!'
     })
   } catch(error) {
+    console.log(error)
     res.status(500).json({
       status: 'FAILED',
       error

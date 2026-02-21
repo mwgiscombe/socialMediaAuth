@@ -11,6 +11,10 @@ const userSchema = mongoose.Schema({
     required: true,
     unique: true
   },
+  password: {
+    type: String,
+    require: true
+  },
   fullName: {
     type: String,
     required: true

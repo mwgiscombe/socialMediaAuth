@@ -2,19 +2,26 @@ const express = require('express')
 const router = express.Router()
 const upload = require('../middlewares/upload')
 
+const {isAuthenticated, isOwner} = require('../middlewares/auth')
+
 const {
   fetchUsers,
-  createUser,
+  signupUser,
+  signinUser,
   updateUser,
   deleteUser
 } = require('../controllers/user.controllers')
 
-router.get('/users', fetchUsers)
 
-router.post('/users', upload.single('profilePic'), createUser)
 
-router.patch('/users/:id', updateUser)
+router.get('/users', isAuthenticated, fetchUsers)
 
-router.delete('/users/:id', deleteUser)
+router.post('/users/signup', upload.single('profilePic'), signupUser)
+
+router.post('/users/signin', signinUser)
+
+router.patch('/users/:id',isAuthenticated, isOwner, updateUser)
+
+router.delete('/users/:id', isAuthenticated,isOwner, deleteUser)
 
 module.exports = router

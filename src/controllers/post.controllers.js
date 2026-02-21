@@ -1,10 +1,14 @@
 const Post = require('../models/post.models')
 const User = require('../models/user.models')
+const{isAuthenticated, isPostAuthor} = require('../middlewares/auth')
 
 const fetchPosts = async (req, res) => {
   try {
     const { author } = req.query 
-    const posts = await Post.find({ author }).populate('author', 'username fullName').populate('likes', 'username fullName')
+    if(author)
+   {  posts = await Post.find({ author }).populate('author', 'username fullName').populate('likes', 'username fullName')}else{
+    posts = await Post.find().populate('author', 'username fullName').populate('likes', 'username fullName')
+   }
 
     res.json({
       status: 'SUCCESS',
@@ -20,9 +24,10 @@ const fetchPosts = async (req, res) => {
 
 const createPost = async (req, res) => {
   try {
-    const { author, content } = req.body
+    const {content } = req.body
+    const currentUserId = req._id
 
-    const user = await User.findById(author)
+    const user = await User.findById(currentUserId)
     if(!user) {
       return  res.status(400).json({
         status: 'FAILED',
@@ -31,7 +36,7 @@ const createPost = async (req, res) => {
     }
     
     await Post.create({ 
-      author,
+      author: currentUserId,
       content
     })
 
@@ -84,7 +89,7 @@ const deletePost = async (req, res) => {
 const togglePostLike = async (req, res) => {
   try {
     const { id } = req.params
-    const { userId } = req.body
+   const currentUserId = req._id
 
     const post = await Post.findById(id)
     if(!post) {
@@ -94,11 +99,11 @@ const togglePostLike = async (req, res) => {
       })
     }
 
-    const alreadyLiked = post.likes.some(id => id.toString() == userId)
+    const alreadyLiked = post.likes.some(id => id.toString() == currentUserId)
     if(alreadyLiked) {
-      post.likes = post.likes.filter(id => id.toString() != userId)
+      post.likes = post.likes.filter(id => id.toString() != currentUserId)
     } else {
-      post.likes.push(userId)
+      post.likes.push(currentUserId)
     }
     
     await post.save()

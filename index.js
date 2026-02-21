@@ -1,3 +1,4 @@
+const dns = require("node:dns/promises"); dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const express = require('express')
 const mongoose = require('mongoose')
 const dotenv = require('dotenv')
@@ -55,18 +56,35 @@ mongoose.connect(process.env.MONGODB_URL)
         - content (String)
         - timestamps (Date)
 
-    - Routes:
+
+    Need to create:
+    Middlware:
+      -authentication
+      -authorization
+
+
+    - Routes: (all routes should be protected, except signup and signin)
       - users
-        - GET /users (READ)
-        - POST /users (CREATE)
+        - GET /users (READ) --> available to anyone that is signed in, but remove email and password
+        - POST /users (CREATE) --> 
+            -change to :
+              /users/signup to register for site
+            -add:
+              /users/signin to sign in to the site
         - PATCH /users/:id (UPDATE)
+            -a user can update only their profile
         - DELETE /users/:id (DELETE)
+            -a user can delete only their profile
       - posts
         - GET /posts?author= (READ)
         - POST /posts (CREATE)
+            -a user can only create their own post (for their own account)
         - PATCH /posts/:id (UPDATE)
+            -a post can only be updated by its owner/user
         - DELETE /posts/:id (DELETE)
+            -a post can only be deleted by owner
         - POST /posts/:id/like-toggle (CREATE)
+            -a post can only be liked/unliked by its creator/user
       - comment
         - GET /comments?postId= (GET)
         - POST /comments (CREATE)
